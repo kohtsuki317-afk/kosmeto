@@ -28,3 +28,7 @@ input[type=range]{accent-color:var(--deep);padding:0;min-height:32px;border:0;ba
 input[type=checkbox]{accent-color:var(--deep);width:20px;height:20px;min-height:0;display:inline-block;vertical-align:middle;margin:0 8px 0 0;padding:0}
 select{background-image:linear-gradient(45deg,transparent 50%,var(--sub) 50%),linear-gradient(135deg,var(--sub) 50%,transparent 50%);background-position:calc(100% - 18px) 55%,calc(100% - 13px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
 .card{cursor:pointer;-webkit-tap-highlight-color:transparent}
+input,select{height:48px}
+input[type=range]{-webkit-appearance:auto;appearance:auto;height:32px;width:100%}
+input[type=checkbox]{-webkit-appearance:auto;appearance:auto;width:20px;height:20px}
+input[type=file]{height:auto}
