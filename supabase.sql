@@ -1,5 +1,5 @@
--- Supabase の SQL Editor で実行してください
-create table if not exists cosmetics (
+-- Kosmeto 用のテーブル（SupabaseのSQL Editorに貼り付けて「Run」）
+create table if not exists public.cosmetics (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
   name text not null,
@@ -18,8 +18,6 @@ create table if not exists cosmetics (
   memo text,
   created_at timestamptz not null default now()
 );
-alter table cosmetics enable row level security;
-create policy "own select" on cosmetics for select using (auth.uid() = user_id);
-create policy "own insert" on cosmetics for insert with check (auth.uid() = user_id);
-create policy "own update" on cosmetics for update using (auth.uid() = user_id);
-create policy "own delete" on cosmetics for delete using (auth.uid() = user_id);
+alter table public.cosmetics enable row level security;
+drop policy if exists "own rows" on public.cosmetics;
+create policy "own rows" on public.cosmetics for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
