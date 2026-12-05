@@ -1,7 +1,10 @@
 let sb, aiOn = false;
-const CATS = ["ベース","アイ","チーク","リップ","スキンケア","ネイル","香水","その他"];
+const MAKE = ["ベース","アイ","チーク","リップ","ネイル","香水"];
+const SKIN = ["洗顔・クレンジング","化粧水","美容液","乳液・クリーム","日焼け止め","パック","ボディ・ヘア"];
+const CATS = [...MAKE, ...SKIN, "スキンケア", "その他"]; // 「スキンケア」は旧データ用
+const PAO = {"洗顔・クレンジング":6,"化粧水":12,"美容液":6,"乳液・クリーム":12,"日焼け止め":12,"パック":6,"ベース":12,"アイ":12,"チーク":12,"リップ":12,"ネイル":12,"香水":36};
 const ST = {stock:"未開封", using:"使用中", finished:"使い切り"};
-let items = [], tab = "list", filter = "全て", user = null, aiText = "";
+let items = [], tab = "list", filter = "全て", group = "全て", user = null, aiText = "";
 const $ = s => document.querySelector(s);
 const esc = s => (s ?? "").toString().replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const today = () => new Date().toISOString().slice(0,10);
@@ -65,9 +68,12 @@ function card(it) {
   ${it.status==="using"?`<div class="bar"><i style="width:${it.remaining}%"></i></div>`:""}</div></div>`;
 }
 function listView(m) {
-  const cats = ["全て", ...CATS, ...Object.values(ST)];
-  const list = items.filter(i => filter==="全て" || i.category===filter || ST[i.status]===filter);
-  m.innerHTML = `<div class="chips">${cats.map(c=>`<button class="${filter===c?"":"sub"}" onclick="filter='${c}';render()">${c}</button>`).join("")}</div>`
+  const grp = c => MAKE.includes(c) ? "メイク" : c ? "スキンケア" : "";
+  const gi = i => i.category === "その他" || !i.category ? "" : grp(i.category);
+  const cats = ["全て", ...(group==="メイク" ? MAKE : group==="スキンケア" ? [...SKIN,"スキンケア"] : CATS), ...Object.values(ST)];
+  const list = items.filter(i => (group==="全て" || gi(i)===group) && (filter==="全て" || i.category===filter || ST[i.status]===filter));
+  m.innerHTML = `<div class="chips">${["全て","メイク","スキンケア"].map(g=>`<button class="${group===g?"":"sub"}" onclick="group='${g}';filter='全て';render()">${g==="全て"?"すべて":g}</button>`).join("")}</div>
+  <div class="chips">${cats.map(c=>`<button class="${filter===c?"":"sub"}" onclick="filter='${c}';render()">${c}</button>`).join("")}</div>`
     + (list.length ? list.map(card).join("") : `<div class="empty">まだ登録がありません<br>右下の ＋ から追加しましょう</div>`)
     + `<div class="s" style="text-align:center;color:var(--sub);font-size:12px">合計 ${items.filter(i=>i.status!=="finished").length} 点 / 手持ち総額 ${items.filter(i=>i.status!=="finished").reduce((a,i)=>a+(i.price||0),0).toLocaleString()}円</div>`;
 }
@@ -116,7 +122,7 @@ function openForm(id) {
   <img id="pv" src="${it.photo||""}" style="width:90px;border-radius:14px;${it.photo?"":"display:none"}">
   <label>商品名 *</label><input id="f_name" value="${esc(it.name)}">
   <div class="row"><div><label>ブランド</label><input id="f_brand" value="${esc(it.brand)}"></div><div><label>色番号・色名</label><input id="f_color" value="${esc(it.color)}"></div></div>
-  <div class="row"><div><label>カテゴリ</label><select id="f_cat"><option value="">-</option>${CATS.map(c=>`<option ${it.category===c?"selected":""}>${c}</option>`).join("")}</select></div>
+  <div class="row"><div><label>カテゴリ</label><select id="f_cat" onchange="autoPao()"><option value="">-</option><optgroup label="メイク">${MAKE.map(c=>`<option ${it.category===c?"selected":""}>${c}</option>`).join("")}</optgroup><optgroup label="スキンケア">${SKIN.map(c=>`<option ${it.category===c?"selected":""}>${c}</option>`).join("")}</optgroup><optgroup label="その他"><option ${it.category==="スキンケア"?"selected":""}>スキンケア</option><option ${it.category==="その他"?"selected":""}>その他</option></optgroup></select></div>
   <div><label>状態</label><select id="f_st">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${it.status===k?"selected":""}>${v}</option>`).join("")}</select></div></div>
   <div class="row"><div><label>価格(円)</label><input id="f_price" type="number" value="${it.price??""}"></div><div><label>購入日</label><input id="f_pur" type="date" value="${it.purchased_on||""}"></div></div>
   <div class="row"><div><label>開封日</label><input id="f_open" type="date" value="${it.opened_on||""}"></div><div><label>開封後の期限(月)</label><input id="f_pao" type="number" placeholder="例:12" value="${it.pao_months??""}"></div></div>
@@ -128,6 +134,7 @@ function openForm(id) {
   ${id?`<button class="danger" style="width:100%;margin-top:10px" onclick="del('${id}')">削除</button>`:""}
   </div></div>`;
 }
+function autoPao() { const p = $("#f_pao"); if (!p.value && PAO[$("#f_cat").value]) p.placeholder = "目安:" + PAO[$("#f_cat").value]; }
 const closeForm = () => $("#modal").innerHTML = "";
 async function pickPhoto(inp) { if (!inp.files[0]) return; photoData = await resize(inp.files[0]); $("#pv").src = photoData; $("#pv").style.display = "block"; }
 async function save(id) {
