@@ -122,7 +122,7 @@ function openForm(id) {
   <div class="row"><div><label>開封日</label><input id="f_open" type="date" value="${it.opened_on||""}"></div><div><label>開封後の期限(月)</label><input id="f_pao" type="number" placeholder="例:12" value="${it.pao_months??""}"></div></div>
   <label>使用期限（直接指定。空なら開封日+月数で自動計算）</label><input id="f_exp" type="date" value="${it.expires_on||""}">
   <label>残量 <span id="rv">${it.remaining}</span>%</label><input id="f_rem" type="range" min="0" max="100" step="10" value="${it.remaining}" oninput="$('#rv').textContent=this.value">
-  <label><input id="f_rebuy" type="checkbox" style="width:auto;margin-right:6px" ${it.rebuy?"checked":""}>買い足しリストに入れる</label>
+  <label style="display:flex;align-items:center"><input id="f_rebuy" type="checkbox" ${it.rebuy?"checked":""}>買い足しリストに入れる</label>
   <label style="display:block;margin-top:8px">メモ</label><textarea id="f_memo" rows="2">${esc(it.memo)}</textarea>
   <div class="row"><button onclick="save('${id||""}')">保存</button><button class="sub" onclick="closeForm()">閉じる</button></div>
   ${id?`<button class="danger" style="width:100%;margin-top:10px" onclick="del('${id}')">削除</button>`:""}
